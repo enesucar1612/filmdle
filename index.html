@@ -312,11 +312,10 @@ function guess(id){
   save();$('q').value='';list();render(true);
 }
 
-// Arama: önce İngilizce adı yazılanla başlayanlar, sonra "The" atlanmış hali, sonra kelime başı, sonra Türkçe ad
+// Arama: önce İngilizce adı yazılanla başlayanlar ("The" atlanarak da), sonra kelime başı, sonra Türkçe ad; her grupta en popüler (IMDb oy sayısı) en üstte
 function rank(m,v){
   const t=norm(m.t),tr=norm(m.tr);
-  if(t.startsWith(v))return 0;
-  if(t.replace(/^(the|a|an) /,'').startsWith(v))return 1;
+  if(t.startsWith(v)||t.replace(/^(the|a|an) /,'').startsWith(v))return 0;
   if((' '+t).includes(' '+v))return 2;
   if(tr.startsWith(v))return 3;
   if((' '+tr).includes(' '+v))return 4;
@@ -325,7 +324,7 @@ function rank(m,v){
 }
 function list(){
   const v=norm($('q').value.trim());
-  shown=v?M.filter(m=>!guesses.includes(m.id)).map(m=>[rank(m,v),m]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||a[1].t.localeCompare(b[1].t)).slice(0,12).map(x=>x[1]):[];
+  shown=v?M.filter(m=>!guesses.includes(m.id)).map(m=>[rank(m,v),m]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||(b[1].v||0)-(a[1].v||0)).slice(0,12).map(x=>x[1]):[];
   sel=0;
   $('list').innerHTML=shown.map((m,i)=>`<li role="option" data-id="${+m.id}" class="${i===0?'on':''}">${poster(m)}<div>${esc(m.t)}${m.tr?`<em>${esc(m.tr)}</em>`:''}</div><span>${esc(m.y)}</span></li>`).join('');
   $('list').style.display=shown.length?'block':'none';
