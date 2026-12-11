@@ -32,11 +32,16 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-of
 header{text-align:center;padding:calc(28px + env(safe-area-inset-top)) 16px 8px;background:radial-gradient(ellipse at 50% 0,#3a070c 0,transparent 70%)}
 h1{font:400 clamp(44px,12vw,72px)/1 Anton,Impact,sans-serif;margin:0;letter-spacing:.02em}
 h1 b{color:var(--red);font-weight:400}
+.top{display:flex;justify-content:center;gap:4px;margin:0 auto 14px;background:#ffffff0d;border:1px solid var(--line);border-radius:999px;padding:4px;width:max-content}
+.top a{color:var(--mute);text-decoration:none;padding:8px 18px;border-radius:999px;font-weight:600;font-size:14px;min-height:36px;display:flex;align-items:center}
+.top a[aria-current=page]{background:var(--ink);color:var(--bg)}
+
 .sub{color:var(--mute);margin:6px 0 0;font-size:15px}
 nav{display:flex;justify-content:center;gap:6px;padding:14px 12px 0;flex-wrap:wrap}
 nav .btn[aria-pressed=true]{background:var(--red);border-color:var(--red)}
 </style>
 <header>
+  <div class="top"><a href="./" aria-current="page">Film</a><a href="album.html">Albüm</a></div>
   <h1>FILM<b>DLE</b></h1>
   <p class="sub">Bugünün filmini tahmin et</p>
   <nav><button class="btn" id="mDaily" aria-pressed="true">Günlük</button><button class="btn" id="mPrac" aria-pressed="false">Sonsuz</button><button class="btn" id="mHelp" aria-pressed="false">Nasıl?</button></nav>

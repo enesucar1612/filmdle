@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Albümdle</title>
+<meta name="theme-color" content="#0b0b0c">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Albümdle">
+<meta name="claude:search" content="Günlük film tahmin oyunu: her gün bir film seçilir, oyuncu film adı yazarak tahmin eder ve tür, yıl, yönetmen, oyuncular, yapımcı şirket, ülke, süre ve puan için renkli ipuçları alır. İsteğe bağlı ipuçları, pes etme, oyuncu listeli film kartı. Loldle ve Wordle tarzında sade siyah-kırmızı tasarım, sonsuz mod ve poster gösteren kazanma ekranı.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0c;--panel:#151517;--line:#2a2a2e;--ink:#f2efea;--mute:#9a9690;--red:#e0222e;--ok:#1f9d55;--part:#d98a12;--bad:#8e1520}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button,input{font:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.btn{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer;white-space:nowrap;font-size:15px}
+.btn.r{background:var(--red);border-color:var(--red);color:#fff;font-weight:800}
+.btn:disabled{opacity:.45;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{text-align:center;padding:calc(28px + env(safe-area-inset-top)) 16px 8px;background:radial-gradient(ellipse at 50% 0,#3a070c 0,transparent 70%)}
+h1{font:400 clamp(44px,12vw,72px)/1 Anton,Impact,sans-serif;margin:0;letter-spacing:.02em}
+h1 b{color:var(--red);font-weight:400}
+.top{display:flex;justify-content:center;gap:4px;margin:0 auto 14px;background:#ffffff0d;border:1px solid var(--line);border-radius:999px;padding:4px;width:max-content}
+.top a{color:var(--mute);text-decoration:none;padding:8px 18px;border-radius:999px;font-weight:600;font-size:14px;min-height:36px;display:flex;align-items:center}
+.top a[aria-current=page]{background:var(--ink);color:var(--bg)}
+#genres{display:flex;justify-content:center;gap:6px;padding:10px 12px 0;flex-wrap:wrap}
+#genres .btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:800}
+.pst.sq{aspect-ratio:1}
+.tl{margin:0;padding-left:22px;columns:2 220px;font-size:14px;color:var(--mute)}.tl li{margin:2px 0}.tl .more{list-style:none}
+.c.t span small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.c.na{background:#2a2a2e;color:var(--mute)}
+.sub{color:var(--mute);margin:6px 0 0;font-size:15px}
+nav{display:flex;justify-content:center;gap:6px;padding:14px 12px 0;flex-wrap:wrap}
+nav .btn[aria-pressed=true]{background:var(--red);border-color:var(--red)}
+</style>
+<header>
+  <div class="top"><a href="./">Film</a><a href="album.html" aria-current="page">Albüm</a></div>
+  <h1>ALBÜM<b>DLE</b></h1>
+  <p class="sub">Bugünün albümünü tahmin et · <span id="ng"></span></p>
+  <div id="genres"><button class="btn" data-g="hiphop">Hip Hop</button><button class="btn" data-g="pop">Pop</button><button class="btn" data-g="rock">Rock</button></div>
+  <nav><button class="btn" id="mDaily" aria-pressed="true">Günlük</button><button class="btn" id="mPrac" aria-pressed="false">Sonsuz</button><button class="btn" id="mHelp" aria-pressed="false">Nasıl?</button></nav>
+</header>
+
+<style>
+main{max-width:1440px;margin:0 auto;padding:16px}
+.box{position:relative;max-width:540px;margin:0 auto}
+#q{width:100%;background:var(--panel);border:2px solid var(--line);color:var(--ink);border-radius:12px;padding:14px 16px;font-size:16px;min-height:52px}
+#q:focus{border-color:var(--red);outline:0}
+#list{position:absolute;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;background:#1b1b1e;border:1px solid var(--line);border-radius:12px;max-height:340px;overflow:auto;z-index:5;display:none}
+#list li{padding:8px 10px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:10px}
+#list li .pst{width:30px;flex:none;border-radius:3px;padding:0}
+#list li .pst b,#list li .pst small{display:none}
+#list li div{flex:1}
+#list li span{color:var(--mute);font-size:14px}
+#list li em{display:block;font-style:normal;color:var(--mute);font-size:13px}
+#list li.on,#list li:hover{background:var(--bad)}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:8px;max-width:540px;margin:10px auto 0;color:var(--mute);font-size:14px;flex-wrap:wrap}
+.tools{display:flex;gap:6px}
+.tools .btn{padding:8px 14px;min-height:40px;font-size:14px}
+#hints{max-width:540px;margin:10px auto 0;display:grid;gap:6px}
+#hints div{background:var(--panel);border-left:3px solid var(--red);padding:10px 14px;border-radius:6px}
+#hints b{color:#ffb3b8;font-weight:600;margin-right:6px}
+.help{max-width:540px;margin:16px auto 0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:none}
+.help p{margin:6px 0}
+.lg{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+</style>
+<main>
+  <div class="box">
+    <input id="q" disabled autocomplete="off" placeholder="Film yükleniyor…" aria-label="Film ara">
+    <ul id="list" role="listbox"></ul>
+  </div>
+  <div class="meta"><span id="count">0 tahmin</span><div class="tools"><button class="btn" id="hintBtn">İpucu al</button><button class="btn" id="giveUp">Pes et</button></div><span id="streak"></span></div>
+  <div id="hints"></div>
+  <div class="help" id="help">
+    <p>Önce türünü seç: Hip Hop, Pop ya da Rock. Her türün kendi günlük albümü var. Albüm ya da sanatçı adı yaz, her kategoride ne kadar yaklaştığını gör.</p>
+    <p><span class="lg" style="background:var(--ok)"></span>Doğru &nbsp; <span class="lg" style="background:var(--part)"></span>Kısmen &nbsp; <span class="lg" style="background:var(--bad)"></span>Yanlış</p>
+    <p><b>Sarı kutularda</b> ✓ işaretli olanlar cevapta da var, üstü çizili soluk olanlar yok.</p>
+    <p><b>Konuklar:</b> albümdeki feat sanatçılar. Sarı = en az bir ortak konuk, gri = iki albümde de konuk bilgisi yok. <b>Plak şirketi:</b> sarı = ortak bir şirket (ör. Interscope).</p>
+    <p>↑ cevap daha yeni / daha çok şarkılı / daha uzun, ↓ tersi.</p>
+  </div>
+
+<style>
+.board{margin-top:20px;overflow-x:auto;padding-bottom:6px}
+.grid{display:grid;grid-template-columns:minmax(190px,1.5fr) minmax(120px,1fr) minmax(84px,.7fr) minmax(130px,1fr) minmax(180px,1.4fr) minmax(150px,1.1fr) minmax(120px,1fr) minmax(84px,.7fr) minmax(76px,.6fr);gap:7px;min-width:1250px}
+.hd{font-size:13px;color:var(--mute);text-align:center;border-bottom:2px solid var(--red);padding-bottom:6px;font-weight:600}
+.c{border-radius:10px;min-height:96px;flex-direction:column;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;font-size:13px;font-weight:600;line-height:1.25;background:var(--bad);animation:flip .45s both}
+.c.ok{background:var(--ok)}.c.part{background:var(--part)}
+.c small{display:block;font-weight:400;font-size:11px;opacity:.9}
+.c .it{display:block;line-height:1.3}
+.c .it.hit{font-weight:800}
+.c .it.hit::before{content:"✓ "}
+.c .it.miss{opacity:.55;font-weight:400;text-decoration:line-through;text-decoration-thickness:1px}
+.c.cast{gap:3px;padding:8px}
+.c.cast .it{background:#00000038;border-radius:999px;padding:3px 10px;font-size:12.5px}
+.c.cast .it.hit{background:#ffffff2e}
+.c.ok.cast .it:first-child{background:#ffffff33;font-weight:800}
+.c.t{background:var(--panel);border:1px solid var(--line);font-weight:800;justify-content:flex-start;gap:10px;text-align:left;padding:6px;flex-direction:row;font-size:14px}
+.c.t .pst{width:56px;flex:none;border-radius:5px}
+.pst{aspect-ratio:2/3;border-radius:10px;overflow:hidden;position:relative;background:linear-gradient(165deg,#5a0a12,#160304 60%,#000);display:flex;flex-direction:column;justify-content:flex-end;padding:8%;box-shadow:inset 0 0 0 1px #ffffff14}
+.pst img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pst b{font:400 1em/1 Anton,sans-serif;color:#fff;overflow-wrap:anywhere}
+.pst small{color:#ffb3b8;font-size:.55em;margin-top:4px}
+.c.t .pst b{font-size:8px}.c.t .pst small{display:none}
+.c i{font-style:normal;font-size:20px;display:block}
+@media(max-width:700px){
+  .grid{grid-template-columns:118px minmax(118px,1fr) 78px minmax(120px,1fr) minmax(165px,1.4fr) minmax(140px,1.1fr) minmax(110px,1fr) 78px 70px;min-width:1120px}
+  .c.t{flex-direction:column;justify-content:center;text-align:center;gap:4px;font-size:12px;padding:5px;position:sticky;left:0;z-index:2;box-shadow:6px 0 10px -4px #000}
+  .c.t .pst{width:44px}
+  .hd:first-child{position:sticky;left:0;z-index:2;background:var(--bg)}
+}
+@keyframes flip{from{transform:rotateX(90deg);opacity:0}to{transform:none;opacity:1}}
+.empty{color:var(--mute);text-align:center;padding:34px 0;font-size:15px}
+</style>
+  <div class="board"><div class="grid" id="grid"></div></div>
+  <p class="empty" id="empty">Henüz tahmin yok. İlk filmini yaz.</p>
+
+<style>
+#info{display:none;margin:26px auto 0;max-width:900px;background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--red);border-radius:14px;padding:18px;gap:20px;grid-template-columns:150px 1fr}
+#info.show{display:grid}
+#info .pst{font-size:20px}
+#info h2{font:400 clamp(28px,6vw,40px)/1.05 Anton,sans-serif;margin:0}
+#info .tr{color:var(--mute);margin:2px 0 10px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 16px;margin:0 0 14px}
+.facts dt{font-size:12px;color:var(--mute)}.facts dd{margin:0;font-weight:600;font-size:15px}
+.score{font:400 34px/1 Anton,sans-serif;color:var(--red)}
+#info h4{margin:0 0 8px;font-size:14px;color:var(--mute);font-weight:600}
+.cast{display:flex;flex-wrap:wrap;gap:6px}
+.cast span{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;color:var(--mute)}
+.cast span.got{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:600}
+.cast span.got::before{content:"✓ "}
+.legend{font-size:13px;color:var(--mute);margin-top:8px}
+@media(max-width:600px){#info{grid-template-columns:1fr}#info .pst{width:140px;margin:0 auto}}
+</style>
+  <section id="info" aria-live="polite"></section>
+
+<style>
+#win{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:16px;background:radial-gradient(circle at 50% 35%,#5c0710cc,#000000f2 70%);backdrop-filter:blur(6px);overflow:auto}
+#win.show{display:flex;animation:fade .3s both}
+.card{width:100%;max-width:380px;text-align:center;position:relative}
+.card .pst{width:min(62vw,230px);margin:0 auto;font-size:30px;box-shadow:0 0 0 2px var(--red),0 20px 60px #e0222e66;animation:pop .6s cubic-bezier(.2,1.4,.4,1) both .1s}
+.card h2{font:400 clamp(40px,11vw,58px)/1 Anton,sans-serif;margin:22px 0 4px;color:var(--red);animation:rise .5s both .35s}
+.card h2.lost{color:var(--mute)}
+.card h3{font:600 20px/1.25 Archivo,sans-serif;margin:0;animation:rise .5s both .45s}
+.card p{margin:6px 0;color:var(--mute);animation:rise .5s both .55s}
+.stats{display:flex;justify-content:center;gap:24px;margin:16px 0 4px;animation:rise .5s both .6s}
+.stats div{font:400 30px/1 Anton,sans-serif}.stats span{display:block;font:13px Archivo,sans-serif;color:var(--mute);margin-top:4px}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.acts button{background:var(--red);color:#fff;border:0;border-radius:10px;padding:12px 18px;min-height:44px;font-weight:800;cursor:pointer}
+.acts button.g{background:transparent;border:1px solid #ffffff33;color:var(--ink)}
+#x{position:absolute;top:-6px;right:0;background:none;border:0;color:var(--mute);font-size:28px;width:44px;height:44px;cursor:pointer}
+#cd{font-variant-numeric:tabular-nums;color:var(--ink)!important;font-weight:600}
+.spark{position:fixed;top:-10px;width:6px;height:14px;background:var(--red);z-index:21;pointer-events:none;animation:fall linear forwards}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{from{transform:scale(.4) rotate(-8deg);opacity:0}}
+@keyframes rise{from{transform:translateY(14px);opacity:0}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.2}}
+footer{color:var(--mute);font-size:13px;text-align:center;padding:30px 16px}
+footer a{color:var(--ink)}
+</style>
+  <div id="win" role="dialog" aria-modal="true" aria-labelledby="wh">
+    <div class="card">
+      <button id="x" aria-label="Kapat">×</button>
+      <div id="wp"></div>
+      <h2 id="wh">ALBÜMÜ BİLDİN!</h2>
+      <h3 id="wt"></h3>
+      <p id="ws"></p>
+      <div class="stats"><div id="sg"></div><div id="sh"></div><div id="ss"></div></div>
+      <p id="cd"></p>
+      <div class="acts"><button id="share">Sonucu kopyala</button><button class="g" id="again">Sonsuz oyna</button></div>
+    </div>
+  </div>
+</main>
+<footer><span id="nf"></span> albüm · Albüm bilgileri ve kapaklar <a href="https://www.deezer.com">Deezer</a>'dan alınmıştır.</footer>
+
+
+<script>
+{
+let ALL=[],M=[],BY={};
+const $=s=>document.getElementById(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9 ]/g,'');
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ds(new Date());
+const dayNo=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const GN={hiphop:'Hip Hop',pop:'Pop',rock:'Rock'};
+let genre=(()=>{try{return localStorage.getItem('ad-genre')||'hiphop'}catch(e){return 'hiphop'}})();
+let order=[];
+const dailyId=()=>order[((dayNo()-20433)%order.length+order.length)%order.length];
+let mode='daily',ans,guesses=[],done=false,lost=false,hintsUsed=0,sel=0,shown=[],solved=0;
+const KEY=()=>'ad-day-'+genre;
+const STREAK=()=>'ad-streak-'+genre;
+
+function setGenre(g){
+  genre=g;try{localStorage.setItem('ad-genre',g)}catch(e){}
+  document.querySelectorAll('#genres .btn').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===g));
+  M=ALL.filter(a=>a.g===g);BY=Object.fromEntries(M.map(a=>[a.id,a]));
+  let seed=20261211+g.length*7919;const rnd=()=>(seed=(seed*1664525+1013904223)%4294967296)/4294967296;
+  order=M.filter(a=>a.pool).map(a=>a.id).sort((a,b)=>a-b);
+  for(let i=order.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+  $('nf').textContent=ALL.length;$('ng').textContent=M.length+' '+GN[g]+' albümü';
+  load();
+}
+function load(){
+  if(mode==='daily'){
+    ans=BY[dailyId()];const st=store.get(KEY());const ok=st&&st.date===today();
+    guesses=ok?st.g.filter(id=>BY[id]):[];hintsUsed=ok?st.h||0:0;lost=ok?!!st.l:false;
+  }else{ans=BY[order[Math.floor(Math.random()*order.length)]];guesses=[];hintsUsed=0;lost=false}
+  done=lost||guesses.includes(ans.id);render(false);
+}
+function save(){if(mode==='daily')store.set(KEY(),{date:today(),g:guesses,h:hintsUsed,l:lost})}
+
+const marks=(arr,ansArr,show)=>arr.map(x=>`<span class="it ${show?(ansArr.includes(x)?'hit':'miss'):''}">${esc(x)}</span>`).join('');
+const ov=(a,b)=>a.length&&a.join()===b.join()?'ok':a.some(x=>b.includes(x))?'part':'';
+const num=(a,b)=>a===b?['ok','']:['',b>a?'↑':'↓'];
+const lbl=s=>String(s||'').split(/\s*[\/,&]\s*|\s+x\s+/i).map(x=>x.trim()).filter(Boolean);
+function cmp(g){
+  const y=num(g.y,ans.y),n=num(g.n,ans.n),d=num(g.dur,ans.dur);
+  const stC=ov(g.st,ans.st);
+  const gl=lbl(g.lb),al=lbl(ans.lb);const lC=g.lb&&g.lb===ans.lb?'ok':gl.some(x=>al.includes(x))?'part':'';
+  const fShared=g.ft.filter(x=>ans.ft.includes(x));
+  const fC=!g.ft.length&&!ans.ft.length?'na':fShared.length?'part':'';
+  const top=g.ft.slice(0,3),extra=fShared.filter(x=>!top.includes(x));
+  const fTxt=g.ft.length?marks(top,ans.ft,fC==='part')+(extra.length?`<span class="it hit">${esc(extra[0])}</span>`:''):'<span>Konuk yok</span>';
+  return[
+    ['t',''],
+    [g.ar===ans.ar?'ok':'',esc(g.ar)],
+    [y[0],esc(g.y),y[1]],
+    [stC,marks(g.st,ans.st,stC==='part')],
+    [lC,lC==='part'?marks(gl,al,true):esc(g.lb||'—')],
+    [fC,fTxt,'','cast'],
+    [g.c===ans.c?'ok':'',esc(g.c)],
+    [n[0],esc(g.n)+' şarkı',n[1]],
+    [d[0],esc(g.dur)+' dk',d[1]]
+  ];
+}
+const HD=['Albüm','Sanatçı','Yıl','Stil','Plak şirketi','Konuklar','Ülke','Şarkı','Süre'];
+const cover=a=>`<div class="pst sq"><b>${esc(a.t)}</b><small>${esc(a.ar)}</small><img data-cid="${+a.id}" alt="${esc(a.t)} kapağı" hidden></div>`;
+const PK={};
+const pack=n=>PK[n]||(PK[n]=fetch('cpk/'+n+'.json').then(r=>r.json()).catch(()=>({})));
+function hydrate(){document.querySelectorAll('img[data-cid]:not([src])').forEach(img=>{const id=+img.dataset.cid;
+  pack(id%100).then(d=>{if(d[id]&&!img.src){img.src='data:image/webp;base64,'+d[id];img.hidden=false}})})}
+new MutationObserver(hydrate).observe(document.body,{childList:true,subtree:true});
+
+const pickTrack=a=>{const t=a.tr.filter(x=>norm(x)!==norm(a.t));return t[Math.min(2,t.length-1)]||a.tr[0]||'—'};
+const HINTS=[
+  a=>['On yıl',Math.floor(a.y/10)*10+"'lar"],
+  a=>['Bir şarkı',pickTrack(a)],
+  a=>['Sanatçı',`"${a.ar[0].toUpperCase()}" harfiyle başlıyor`],
+  a=>['Albüm adı',`"${a.t[0].toUpperCase()}" harfiyle başlıyor, ${a.t.replace(/[^\p{L}\p{N}]/gu,'').length} harf`],
+];
+
+function render(anim=true){
+  const rows=[...guesses].reverse().map((id,ri)=>{const g=BY[id];return cmp(g).map((c,i)=>{
+    const st=`animation-delay:${anim&&ri===0?i*.1:0}s;${!anim||ri?'animation:none':''}`;
+    const body=c[0]==='t'?cover(g)+`<span>${esc(g.t)}<small>${esc(g.ar)}</small></span>`:c[2]?`<span><i>${c[2]}</i>${c[1]}</span>`:c[1];
+    return `<div class="c ${c[0]} ${c[3]||''}" style="${st}">${body}</div>`}).join('')}).join('');
+  $('grid').innerHTML=guesses.length?HD.map(h=>`<div class="hd">${h}</div>`).join('')+rows:'';
+  $('empty').style.display=guesses.length?'none':'block';
+  $('count').textContent=guesses.length+' tahmin';
+  const st=store.get(STREAK())||{n:0,last:''};
+  $('streak').textContent=mode==='daily'?'Seri: '+st.n:'Sonsuz · '+solved+' albüm';
+  $('hints').innerHTML=HINTS.slice(0,hintsUsed).map(h=>{const[k,v]=h(ans);return `<div><b>${esc(k)}:</b>${esc(v)}</div>`}).join('');
+  $('hintBtn').disabled=done||hintsUsed>=HINTS.length;
+  $('hintBtn').textContent=hintsUsed>=HINTS.length?'İpucu bitti':`İpucu al (${hintsUsed}/${HINTS.length})`;
+  $('giveUp').disabled=done;
+  $('q').disabled=done;$('q').placeholder=done?(lost?'Pes ettin':'Albüm bulundu'):`${GN[genre]} albümü ya da sanatçı yaz…`;
+  renderInfo();
+  if(!done)$('win').classList.remove('show');
+}
+function renderInfo(){
+  const el=$('info');if(!done){el.classList.remove('show');el.innerHTML='';return}
+  const seen=new Set(guesses.filter(id=>id!==ans.id).flatMap(id=>BY[id].ft));
+  const a=ans;
+  el.innerHTML=`${cover(a)}<div>
+    <h2>${esc(a.t)}</h2><p class="tr">${esc(a.ar)} · ${esc(a.y)}</p>
+    <dl class="facts">
+      <div><dt>Stil</dt><dd>${esc(a.st.join(', '))}</dd></div>
+      <div><dt>Plak şirketi</dt><dd>${esc(a.lb||'—')}</dd></div>
+      <div><dt>Ülke</dt><dd>${esc(a.c)}</dd></div>
+      <div><dt>Şarkı · Süre</dt><dd>${esc(a.n)} şarkı · ${esc(a.dur)} dk</dd></div>
+    </dl>
+    <h4>Konuk sanatçılar</h4>
+    <div class="cast">${a.ft.length?a.ft.map(x=>`<span class="${seen.has(x)?'got':''}">${esc(x)}</span>`).join(''):'<span>Konuk sanatçı yok</span>'}</div>
+    <h4 style="margin-top:14px">Şarkılar</h4>
+    <ol class="tl">${a.tr.slice(0,14).map(t=>`<li>${esc(t)}</li>`).join('')}${a.tr.length>14?`<li class="more">+${a.tr.length-14} şarkı daha</li>`:''}</ol>
+  </div>`;
+  el.classList.add('show');
+}
+function showWin(burst){
+  $('wp').innerHTML=cover(ans);
+  $('wh').textContent=lost?'BU SEFER OLMADI':guesses.length===1?'TEK SEFERDE!':'ALBÜMÜ BİLDİN!';
+  $('wh').className=lost?'lost':'';
+  $('wt').textContent=ans.t;
+  $('ws').textContent=ans.ar+' · '+ans.y+' · '+(ans.lb||'');
+  $('sg').innerHTML=guesses.length+'<span>tahmin</span>';
+  $('sh').innerHTML=hintsUsed+'<span>ipucu</span>';
+  $('ss').innerHTML=mode==='daily'?(store.get(STREAK())||{n:0}).n+'<span>günlük seri</span>':solved+'<span>sonsuz skor</span>';
+  $('again').textContent=mode==='daily'?'Sonsuz oyna':'Sıradaki albüm';
+  $('cd').style.display=mode==='daily'?'block':'none';
+  $('win').classList.add('show');$('again').focus();
+  if(burst&&!lost&&!matchMedia('(prefers-reduced-motion:reduce)').matches)for(let i=0;i<40;i++){
+    const e=document.createElement('i');e.className='spark';
+    e.style.left=Math.random()*100+'vw';e.style.background=i%3?'#e0222e':'#fff';
+    e.style.animationDuration=1.6+Math.random()*1.6+'s';e.style.animationDelay=Math.random()*.5+'s';
+    document.body.appendChild(e);setTimeout(()=>e.remove(),4000);
+  }
+}
+function finish(){save();render(true);setTimeout(()=>showWin(true),guesses.length?900:100)}
+function guess(id){
+  if(done||guesses.includes(id))return;
+  guesses.push(id);
+  if(id===ans.id){done=true;
+    if(mode==='daily'){const st=store.get(STREAK())||{n:0,last:''};const y=new Date();y.setDate(y.getDate()-1);
+      if(st.last!==today()){st.n=st.last===ds(y)?st.n+1:1;st.last=today();store.set(STREAK(),st)}}
+    else solved++;
+    $('q').value='';list();finish();return;
+  }
+  save();$('q').value='';list();render(true);
+}
+// Arama: albüm adı ya da sanatçı adı; önce baştan eşleşenler, her grupta en popüler en üstte
+function rank(a,v){
+  const t=norm(a.t),r=norm(a.ar);
+  if(t.startsWith(v)||t.replace(/^(the|a|an) /,'').startsWith(v))return 0;
+  if(r.startsWith(v)||r.replace(/^(the|a|an) /,'').startsWith(v))return 1;
+  if((' '+t).includes(' '+v)||(' '+r).includes(' '+v))return 2;
+  if(t.includes(v)||r.includes(v))return 3;
+  return 9;
+}
+function list(){
+  const v=norm($('q').value.trim());
+  shown=v?M.filter(a=>!guesses.includes(a.id)).map(a=>[rank(a,v),a]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||b[1].fans-a[1].fans).slice(0,12).map(x=>x[1]):[];
+  sel=0;
+  $('list').innerHTML=shown.map((a,i)=>`<li role="option" data-id="${+a.id}" class="${i===0?'on':''}">${cover(a)}<div>${esc(a.t)}<em>${esc(a.ar)}</em></div><span>${esc(a.y)}</span></li>`).join('');
+  $('list').style.display=shown.length?'block':'none';
+}
+$('q').addEventListener('input',list);
+$('q').addEventListener('keydown',e=>{
+  if(!shown.length)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+shown.length)%shown.length;
+    [...$('list').children].forEach((li,i)=>li.classList.toggle('on',i===sel));$('list').children[sel].scrollIntoView({block:'nearest'})}
+  if(e.key==='Enter'){e.preventDefault();guess(shown[sel].id)}
+  if(e.key==='Escape'){$('list').style.display='none'}
+});
+$('list').addEventListener('mousedown',e=>{const li=e.target.closest('li');if(li){e.preventDefault();guess(+li.dataset.id)}});
+document.addEventListener('click',e=>{if(!e.target.closest('.box'))$('list').style.display='none'});
+$('hintBtn').onclick=()=>{if(done||hintsUsed>=HINTS.length)return;hintsUsed++;save();render(false)};
+const gu=$('giveUp');
+gu.onclick=()=>{
+  if(done)return;
+  if(gu.dataset.arm!=='1'){gu.dataset.arm='1';gu.textContent='Emin misin?';gu.classList.add('r');
+    setTimeout(()=>{gu.dataset.arm='';gu.textContent='Pes et';gu.classList.remove('r')},3000);return}
+  gu.dataset.arm='';gu.textContent='Pes et';gu.classList.remove('r');
+  lost=true;done=true;
+  if(mode==='daily'){const st=store.get(STREAK())||{n:0,last:''};st.n=0;store.set(STREAK(),st)}
+  finish();
+};
+function setMode(m){mode=m;$('mDaily').setAttribute('aria-pressed',m==='daily');$('mPrac').setAttribute('aria-pressed',m==='prac');load()}
+$('mDaily').onclick=()=>setMode('daily');
+$('mPrac').onclick=()=>setMode('prac');
+$('mHelp').onclick=()=>{const h=$('help'),on=h.style.display!=='block';h.style.display=on?'block':'none';$('mHelp').setAttribute('aria-pressed',on)};
+document.querySelectorAll('#genres .btn').forEach(b=>b.onclick=()=>setGenre(b.dataset.g));
+$('again').onclick=()=>{setMode('prac');window.scrollTo(0,0)};
+$('x').onclick=()=>$('win').classList.remove('show');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('win').classList.remove('show')});
+$('share').onclick=async()=>{
+  const em={ok:'🟩',part:'🟨','':'🟥',na:'⬛'};
+  const lines=guesses.map(id=>cmp(BY[id]).slice(1).map(c=>em[c[0]]).join(''));
+  const txt=`Albümdle ${GN[genre]} ${mode==='daily'?today():'sonsuz'} · ${lost?'pes':guesses.length+' tahmin'}${hintsUsed?' · 💡'+hintsUsed:''}\n`+lines.join('\n');
+  try{await navigator.clipboard.writeText(txt);$('share').textContent='Kopyalandı'}catch(e){$('share').textContent='Kopyalanamadı'}
+  setTimeout(()=>$('share').textContent='Sonucu kopyala',1800);
+};
+setInterval(()=>{if(mode!=='daily'||!done)return;const n=new Date(),t=new Date(n);t.setHours(24,0,0,0);const d=Math.floor((t-n)/1000);
+  $('cd').textContent='Yeni albüm: '+[d/3600,d%3600/60,d%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join(':')},1000);
+try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+fetch('albums.json').then(r=>r.json()).then(d=>{ALL=d;$('q').disabled=false;setGenre(GN[genre]?genre:'hiphop')}).catch(()=>{$('empty').textContent='Albüm listesi yüklenemedi.'});
+}
+</script>
+</body>
+</html>
