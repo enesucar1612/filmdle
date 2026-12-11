@@ -41,6 +41,8 @@ h1 b{color:var(--red);font-weight:400}
 .tl{margin:0;padding-left:22px;columns:2 220px;font-size:14px;color:var(--mute)}.tl li{margin:2px 0}.tl .more{list-style:none}
 .c.t span small{display:block;font-weight:400;color:var(--mute);font-size:12px}
 .c.na{background:#2a2a2e;color:var(--mute)}
+#grid{grid-template-columns:minmax(200px,1.6fr) minmax(140px,1.1fr) minmax(84px,.7fr) minmax(150px,1.1fr) minmax(170px,1.3fr) minmax(110px,.9fr) minmax(90px,.7fr) minmax(84px,.7fr);min-width:1150px}
+@media(max-width:700px){#grid{grid-template-columns:118px minmax(120px,1fr) 78px minmax(130px,1fr) minmax(150px,1.2fr) 100px 84px 78px;min-width:980px}}
 .sub{color:var(--mute);margin:6px 0 0;font-size:15px}
 nav{display:flex;justify-content:center;gap:6px;padding:14px 12px 0;flex-wrap:wrap}
 nav .btn[aria-pressed=true]{background:var(--red);border-color:var(--red)}
@@ -87,7 +89,7 @@ main{max-width:1440px;margin:0 auto;padding:16px}
     <p>Önce türünü seç: Hip Hop, Pop ya da Rock. Her türün kendi günlük albümü var. Albüm ya da sanatçı adı yaz, her kategoride ne kadar yaklaştığını gör.</p>
     <p><span class="lg" style="background:var(--ok)"></span>Doğru &nbsp; <span class="lg" style="background:var(--part)"></span>Kısmen &nbsp; <span class="lg" style="background:var(--bad)"></span>Yanlış</p>
     <p><b>Sarı kutularda</b> ✓ işaretli olanlar cevapta da var, üstü çizili soluk olanlar yok.</p>
-    <p><b>Konuklar:</b> albümdeki feat sanatçılar. Sarı = en az bir ortak konuk, gri = iki albümde de konuk bilgisi yok. <b>Plak şirketi:</b> sarı = ortak bir şirket (ör. Interscope).</p>
+    <p><b>Plak şirketi:</b> sarı = ortak bir şirket (ör. Interscope).</p>
     <p>↑ cevap daha yeni / daha çok şarkılı / daha uzun, ↓ tersi.</p>
   </div>
 
@@ -230,23 +232,18 @@ function cmp(g){
   const y=num(g.y,ans.y),n=num(g.n,ans.n),d=num(g.dur,ans.dur);
   const stC=ov(g.st,ans.st);
   const gl=lbl(g.lb),al=lbl(ans.lb);const lC=g.lb&&g.lb===ans.lb?'ok':gl.some(x=>al.includes(x))?'part':'';
-  const fShared=g.ft.filter(x=>ans.ft.includes(x));
-  const fC=!g.ft.length&&!ans.ft.length?'na':fShared.length?'part':'';
-  const top=g.ft.slice(0,3),extra=fShared.filter(x=>!top.includes(x));
-  const fTxt=g.ft.length?marks(top,ans.ft,fC==='part')+(extra.length?`<span class="it hit">${esc(extra[0])}</span>`:''):'<span>Konuk yok</span>';
   return[
     ['t',''],
     [g.ar===ans.ar?'ok':'',esc(g.ar)],
     [y[0],esc(g.y),y[1]],
     [stC,marks(g.st,ans.st,stC==='part')],
     [lC,lC==='part'?marks(gl,al,true):esc(g.lb||'—')],
-    [fC,fTxt,'','cast'],
     [g.c===ans.c?'ok':'',esc(g.c)],
     [n[0],esc(g.n)+' şarkı',n[1]],
     [d[0],esc(g.dur)+' dk',d[1]]
   ];
 }
-const HD=['Albüm','Sanatçı','Yıl','Stil','Plak şirketi','Konuklar','Ülke','Şarkı','Süre'];
+const HD=['Albüm','Sanatçı','Yıl','Stil','Plak şirketi','Ülke','Şarkı','Süre'];
 const cover=a=>`<div class="pst sq"><b>${esc(a.t)}</b><small>${esc(a.ar)}</small><img data-cid="${+a.id}" alt="${esc(a.t)} kapağı" hidden></div>`;
 const PK={};
 const pack=n=>PK[n]||(PK[n]=fetch('cpk/'+n+'.json').then(r=>r.json()).catch(()=>({})));
@@ -282,7 +279,6 @@ function render(anim=true){
 }
 function renderInfo(){
   const el=$('info');if(!done){el.classList.remove('show');el.innerHTML='';return}
-  const seen=new Set(guesses.filter(id=>id!==ans.id).flatMap(id=>BY[id].ft));
   const a=ans;
   el.innerHTML=`${cover(a)}<div>
     <h2>${esc(a.t)}</h2><p class="tr">${esc(a.ar)} · ${esc(a.y)}</p>
@@ -292,9 +288,7 @@ function renderInfo(){
       <div><dt>Ülke</dt><dd>${esc(a.c)}</dd></div>
       <div><dt>Şarkı · Süre</dt><dd>${esc(a.n)} şarkı · ${esc(a.dur)} dk</dd></div>
     </dl>
-    <h4>Konuk sanatçılar</h4>
-    <div class="cast">${a.ft.length?a.ft.map(x=>`<span class="${seen.has(x)?'got':''}">${esc(x)}</span>`).join(''):'<span>Konuk sanatçı yok</span>'}</div>
-    <h4 style="margin-top:14px">Şarkılar</h4>
+    <h4>Şarkılar</h4>
     <ol class="tl">${a.tr.slice(0,14).map(t=>`<li>${esc(t)}</li>`).join('')}${a.tr.length>14?`<li class="more">+${a.tr.length-14} şarkı daha</li>`:''}</ol>
   </div>`;
   el.classList.add('show');
