@@ -1,0 +1,2 @@
+{"name":"Filmdle","short_name":"Filmdle","description":"Günlük film tahmin oyunu","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#0b0b0c","theme_color":"#0b0b0c","lang":"tr",
+"icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icon-192-mask.png","sizes":"192x192","type":"image/png","purpose":"maskable"},{"src":"icon-512-mask.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
