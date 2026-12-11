@@ -43,7 +43,7 @@ nav .btn[aria-pressed=true]{background:var(--red);border-color:var(--red)}
 </header>
 
 <style>
-main{max-width:1180px;margin:0 auto;padding:16px}
+main{max-width:1440px;margin:0 auto;padding:16px}
 .box{position:relative;max-width:540px;margin:0 auto}
 #q{width:100%;background:var(--panel);border:2px solid var(--line);color:var(--ink);border-radius:12px;padding:14px 16px;font-size:16px;min-height:52px}
 #q:focus{border-color:var(--red);outline:0}
@@ -75,25 +75,39 @@ main{max-width:1180px;margin:0 auto;padding:16px}
   <div class="help" id="help">
     <p>Her gün bir film seçilir. Bir film yaz, her kategoride ne kadar yaklaştığını gör.</p>
     <p><span class="lg" style="background:var(--ok)"></span>Doğru &nbsp; <span class="lg" style="background:var(--part)"></span>Kısmen &nbsp; <span class="lg" style="background:var(--bad)"></span>Yanlış</p>
-    <p><b>Oyuncular:</b> yeşil = aynı başrol, sarı = ortak bir oyuncu var (adı yazar). <b>Yapımcı:</b> sarı = ortak bir şirket var. <b>Tür/Ülke:</b> sarı = kısmen aynı.</p>
+    <p><b>Sarı kutularda</b> ✓ işaretli olanlar cevapta da var, üstü çizili soluk olanlar yok.</p><p><b>Oyuncular:</b> tahmin ettiğin filmin ilk 3 oyuncusu. Yeşil = aynı başrol, sarı = en az bir ortak oyuncu (✓ ile gösterilir).</p>
     <p>↑ cevap daha yeni / daha uzun / daha yüksek IMDb puanlı, ↓ tersi. İstediğin zaman "İpucu al" diyebilirsin, her basışta yeni ipucu açılır.</p>
   </div>
 
 <style>
 .board{margin-top:20px;overflow-x:auto;padding-bottom:6px}
-.grid{display:grid;grid-template-columns:minmax(150px,1.5fr) repeat(8,minmax(88px,1fr));gap:6px;min-width:1000px}
+.grid{display:grid;grid-template-columns:minmax(190px,1.5fr) minmax(120px,1fr) minmax(84px,.7fr) minmax(130px,1fr) minmax(180px,1.4fr) minmax(150px,1.1fr) minmax(120px,1fr) minmax(84px,.7fr) minmax(76px,.6fr);gap:7px;min-width:1250px}
 .hd{font-size:13px;color:var(--mute);text-align:center;border-bottom:2px solid var(--red);padding-bottom:6px;font-weight:600}
-.c{border-radius:8px;min-height:74px;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;font-size:13px;font-weight:600;line-height:1.25;background:var(--bad);animation:flip .45s both}
+.c{border-radius:10px;min-height:96px;flex-direction:column;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;font-size:13px;font-weight:600;line-height:1.25;background:var(--bad);animation:flip .45s both}
 .c.ok{background:var(--ok)}.c.part{background:var(--part)}
 .c small{display:block;font-weight:400;font-size:11px;opacity:.9}
-.c.t{background:var(--panel);border:1px solid var(--line);font-weight:800;justify-content:flex-start;gap:8px;text-align:left;padding:5px}
-.c.t .pst{width:42px;flex:none;border-radius:4px}
+.c .it{display:block;line-height:1.3}
+.c .it.hit{font-weight:800}
+.c .it.hit::before{content:"✓ "}
+.c .it.miss{opacity:.55;font-weight:400;text-decoration:line-through;text-decoration-thickness:1px}
+.c.cast{gap:3px;padding:8px}
+.c.cast .it{background:#00000038;border-radius:999px;padding:3px 10px;font-size:12.5px}
+.c.cast .it.hit{background:#ffffff2e}
+.c.ok.cast .it:first-child{background:#ffffff33;font-weight:800}
+.c.t{background:var(--panel);border:1px solid var(--line);font-weight:800;justify-content:flex-start;gap:10px;text-align:left;padding:6px;flex-direction:row;font-size:14px}
+.c.t .pst{width:56px;flex:none;border-radius:5px}
 .pst{aspect-ratio:2/3;border-radius:10px;overflow:hidden;position:relative;background:linear-gradient(165deg,#5a0a12,#160304 60%,#000);display:flex;flex-direction:column;justify-content:flex-end;padding:8%;box-shadow:inset 0 0 0 1px #ffffff14}
 .pst img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pst b{font:400 1em/1 Anton,sans-serif;color:#fff;overflow-wrap:anywhere}
 .pst small{color:#ffb3b8;font-size:.55em;margin-top:4px}
 .c.t .pst b{font-size:8px}.c.t .pst small{display:none}
 .c i{font-style:normal;font-size:20px;display:block}
+@media(max-width:700px){
+  .grid{grid-template-columns:118px minmax(118px,1fr) 78px minmax(120px,1fr) minmax(165px,1.4fr) minmax(140px,1.1fr) minmax(110px,1fr) 78px 70px;min-width:1120px}
+  .c.t{flex-direction:column;justify-content:center;text-align:center;gap:4px;font-size:12px;padding:5px;position:sticky;left:0;z-index:2;box-shadow:6px 0 10px -4px #000}
+  .c.t .pst{width:44px}
+  .hd:first-child{position:sticky;left:0;z-index:2;background:var(--bg)}
+}
 @keyframes flip{from{transform:rotateX(90deg);opacity:0}to{transform:none;opacity:1}}
 .empty{color:var(--mute);text-align:center;padding:34px 0;font-size:15px}
 </style>
@@ -185,24 +199,29 @@ function load(){
 }
 function save(){if(mode==='daily')store.set(KEY,{date:today(),g:guesses,h:hintsUsed,l:lost})}
 
+// Kısmi eşleşmede doğru olanlar ✓ ile, yanlışlar soluk gösterilir
+const marks=(arr,ansArr,show)=>arr.map(x=>`<span class="it ${show?(ansArr.includes(x)?'hit':'miss'):''}">${esc(x)}</span>`).join('');
 const ov=(a,b)=>a.join()===b.join()?'ok':a.some(x=>b.includes(x))?'part':'';
 const num=(a,b)=>a===b?['ok','']:['',b>a?'↑':'↓'];
 function cmp(g){
   const y=num(g.y,ans.y),r=num(g.r,ans.r),s=num(g.s,ans.s);
+  // Oyuncular: tahmin edilen filmin ilk 3 oyuncusu, cevapta da oynayanlar işaretli
+  const top=g.cast.slice(0,3);
   const sharedA=g.cast.filter(x=>ans.cast.includes(x));
   const aCls=g.a===ans.a?'ok':sharedA.length?'part':'';
-  const aTxt=aCls==='part'?esc(sharedA[0])+'<small>ortak oyuncu</small>':esc(g.a);
+  const extra=sharedA.filter(x=>!top.includes(x));
+  const aTxt=marks(top,ans.cast,aCls!=='')+(extra.length?`<span class="it hit">${esc(extra[0])}</span>`:'');
   const sharedC=g.co.filter(x=>ans.co.includes(x));
   const cCls=g.co[0]&&g.co[0]===ans.co[0]?'ok':sharedC.length?'part':'';
-  const cTxt=esc(cCls==='part'?sharedC[0]:(g.co[0]||'—'));
+  const gCls=ov(g.g,ans.g),kCls=ov(g.c,ans.c);
   return[
     ['t',''],
-    [ov(g.g,ans.g),esc(g.g.join(', '))],
+    [gCls,marks(g.g,ans.g,gCls==='part')],
     [y[0],esc(g.y),y[1]],
     [g.d===ans.d?'ok':'',esc(g.d)],
-    [aCls,aTxt],
-    [cCls,cTxt],
-    [ov(g.c,ans.c),esc(g.c.join(', '))],
+    [aCls,aTxt,'','cast'],
+    [cCls,g.co.length?marks(g.co.slice(0,2),ans.co,cCls==='part')+(sharedC.length&&!g.co.slice(0,2).some(x=>ans.co.includes(x))?`<span class="it hit">${esc(sharedC[0])}</span>`:''):'—'],
+    [kCls,marks(g.c,ans.c,kCls==='part')],
     [r[0],esc(g.r)+' dk',r[1]],
     [s[0],esc(g.s.toFixed(1)),s[1]]
   ];
@@ -227,7 +246,7 @@ function render(anim=true){
   const rows=[...guesses].reverse().map((id,ri)=>{const g=BY[id];return cmp(g).map((c,i)=>{
     const st=`animation-delay:${anim&&ri===0?i*.1:0}s;${!anim||ri?'animation:none':''}`;
     const body=c[0]==='t'?poster(g)+`<span>${esc(g.t)}</span>`:c[2]?`<span><i>${c[2]}</i>${c[1]}</span>`:c[1];
-    return `<div class="c ${c[0]}" style="${st}">${body}</div>`}).join('')}).join('');
+    return `<div class="c ${c[0]} ${c[3]||''}" style="${st}">${body}</div>`}).join('')}).join('');
   $('grid').innerHTML=guesses.length?HD.map(h=>`<div class="hd">${h}</div>`).join('')+rows:'';
   $('empty').style.display=guesses.length?'none':'block';
   $('count').textContent=guesses.length+' tahmin';
